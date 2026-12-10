@@ -1,0 +1,22 @@
+name: create-pr
+on: workflow_dispatch
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          b="bot/$(date +%s)"
+          git switch -c "$b"
+          date > stamp.txt
+          git add stamp.txt
+          git commit -m "bot change"
+          git push origin "$b"
+          gh pr create --draft --base main --head "$b" --title "bot PR $b" --body "test"
+        env:
+          GH_TOKEN: ${{ github.token }}
